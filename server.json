@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gptenv/web-media-accessibility-studio",
+  "title": "Web Media Accessibility Studio",
+  "description": "Review static HTML media accessibility and supplied VTT captions.",
+  "version": "1.0.0",
+  "repository": {"url":"https://github.com/gptenv/web-media-accessibility-studio","source":"github"},
+  "remotes": [{"type":"streamable-http","url":"https://web-media-accessibility-studio.pages.dev/mcp"}]
+}
