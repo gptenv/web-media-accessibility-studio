@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "web-media-accessibility-studio",
+  "version": "1.0.0",
+  "description": "Review web media accessibility.",
+  "author": {
+    "name": "gptenv"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/gptenv/web-media-accessibility-studio",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Web Media Accessibility Studio",
+        "shortDescription": "Review web media",
+        "longDescription": "Review static HTML media and supplied WebVTT captions.",
+        "developerName": "gptenv",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Review this page for media accessibility issues.",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg"
+      }
+    }
+  }
+}
