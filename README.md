@@ -21,3 +21,5 @@ Static analysis cannot verify playback, caption accuracy, custom controls, audio
 Run \`npm ci\`, \`npm test\` and \`npm run build:pages\`. Deploy the \`pages\` directory with Cloudflare Pages advanced mode. Configure \`STUDIO_STRIPE_SECRET_KEY\` as a server-side secret to enable Stripe checkout. Never commit credentials.
 
 MIT licensed.
+
+Additional MCP tools review standalone VTT captions and compare findings between two page versions. Comparison uses media position and finding details, so reordered media may require manual matching.

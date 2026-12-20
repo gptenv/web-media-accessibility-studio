@@ -18,3 +18,9 @@ test('free export and limits',async()=>{
  const r=await worker.fetch(new Request('https://example.com/v1/preview',{method:'POST',body:JSON.stringify({pages:[page]})}));
  assert.equal(r.status,200);assert.ok((await r.json()).zipBase64);
 });
+test('comparison identifies resolved findings and MCP caption review',async()=>{
+ const a={url:'https://example.com/',html:'<video></video>'},b={...a,html:'<video controls><track kind="captions" src="en.vtt" srclang="en" label="English"></video>'};
+ const {comparePages}=await import('./core.mjs');assert.equal(comparePages(a,b).resolved.length,2);
+ const r=await worker.fetch(new Request('https://example.com/mcp',{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'review_captions',arguments:{text:'WEBVTT\n\n00:00.000 --> 00:01.000\nHello'}}})}));
+ assert.equal(JSON.parse((await r.json()).result.content[0].text).cues,1);
+});

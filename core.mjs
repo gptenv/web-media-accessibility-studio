@@ -63,3 +63,9 @@ export function pack(input,limit=5){const report=audit(input,limit),files={'repo
  files['findings.csv']=strToU8(rows.map(r=>r.map(cell).join(',')).join('\r\n'));
  return {report,zipBase64:to64(zipSync(files))};
 }
+export function comparePages(before,after){
+ const a=auditPage(before),b=auditPage(after);
+ const key=i=>JSON.stringify([i.media,i.code,i.detail]);
+ const old=new Map(a.issues.map(i=>[key(i),i])),current=new Map(b.issues.map(i=>[key(i),i]));
+ return {method:'media position and finding detail',added:[...current].filter(([k])=>!old.has(k)).map(([,v])=>v),resolved:[...old].filter(([k])=>!current.has(k)).map(([,v])=>v),retained:[...current].filter(([k])=>old.has(k)).map(([,v])=>v),limitations:['Media order changes can affect matching.']};
+}

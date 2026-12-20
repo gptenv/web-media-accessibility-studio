@@ -3,14 +3,16 @@ import {declareDiscoveryExtension} from '@x402/extensions/bazaar';
 import {HTTPFacilitatorClient} from '@x402/core/server';
 import {paymentMiddleware,x402ResourceServer} from '@x402/hono';
 import {ExactEvmScheme} from '@x402/evm/exact/server';
-import {pack,audit} from './core.mjs';
+import {pack,audit,captions,auditPage,comparePages} from './core.mjs';
 const wallet='0x8CDcbCAC0453b1e94aFf0DDB552d409fea6b7F9F';
 const json=(v,status=200)=>Response.json(v,{status,headers:{'cache-control':'no-store'}});
 const str={type:'string'},obj=(properties,required=[])=>({type:'object',properties,required});
 const page=obj({url:str,html:str,tracks:{type:'object'}},['url','html']);
 const spec=obj({pages:{type:'array',items:page,maxItems:5}},['pages']);
 const tools=[
- ['audit_page','Review static HTML media accessibility and supplied VTT tracks.',spec],
+ ['audit_page','Review static HTML media accessibility and supplied VTT tracks.',obj({page},['page'])],
+ ['review_captions','Check supplied WebVTT cue timing, overlaps and reading speed.',obj({text:str},['text'])],
+ ['compare_pages','Compare findings between two supplied page versions.',obj({before:page,after:page},['before','after'])],
  ['export_review','Export one page review as a ZIP.',spec],
  ['payment_options','Describe paid batch and payment options.',obj({})]
 ].map(([name,description,inputSchema])=>({name,description,inputSchema}));
@@ -25,10 +27,10 @@ function mcp(m,origin){
  if(!m||m.jsonrpc!=='2.0'||typeof m.method!=='string')return json({jsonrpc:'2.0',id:m?.id??null,error:{code:-32600,message:'Invalid request'}});
  if(m.id===undefined)return new Response(null,{status:202});
  const reply=result=>json({jsonrpc:'2.0',id:m.id,result});
- if(m.method==='initialize')return reply({protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'web-media-accessibility-studio',version:'1.0.0'}});
+ if(m.method==='initialize')return reply({protocolVersion:'2025-03-26',capabilities:{tools:{}},serverInfo:{name:'web-media-accessibility-studio',version:'1.0.1'}});
  if(m.method==='ping')return reply({});
  if(m.method==='tools/list')return reply({tools});
- if(m.method==='tools/call')return (async()=>{try{const n=m.params?.name,a=m.params?.arguments??{};let v;if(n==='payment_options')v=options(origin);else if(n==='audit_page')v=await result(a,1);else if(n==='export_review')v=await pack(a,1);else throw Error('Unknown tool');return reply({content:[{type:'text',text:JSON.stringify(v)}]})}catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]})}})();
+ if(m.method==='tools/call')return (async()=>{try{const n=m.params?.name,a=m.params?.arguments??{};let v;if(n==='payment_options')v=options(origin);else if(n==='audit_page')v=auditPage(a.page);else if(n==='review_captions')v=captions(a.text);else if(n==='compare_pages')v=comparePages(a.before,a.after);else if(n==='export_review')v=await pack(a,1);else throw Error('Unknown tool');return reply({content:[{type:'text',text:JSON.stringify(v)}]})}catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]})}})();
  return json({jsonrpc:'2.0',id:m.id,error:{code:-32601,message:'Method not found'}});
 }
 async function body(req){const reader=req.body?.getReader();if(!reader)throw Error('Body required');let n=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>6291456){await reader.cancel();throw Error('Body exceeds 6 MiB')}parts.push(value)}const b=new Uint8Array(n);let i=0;for(const p of parts){b.set(p,i);i+=p.length}return JSON.parse(new TextDecoder().decode(b))}
